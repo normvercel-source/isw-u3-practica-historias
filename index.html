@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constructor de historias de usuario / Unidad 3 / Ingeniería de Software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#007b99; --azul-oscuro:#00566b; --azul-suave:#e3f1f4;
+    --naranja:#f39200; --naranja-suave:#fff2df;
+    --gris:#848585; --gris-oscuro:#5c5d5d; --gris-claro:#f4f4f3; --gris-linea:#e2e2e0;
+    --texto:#2c2f31; --blanco:#ffffff;
+    --verde:#1e8a5f; --verde-suave:#e6f5ee;
+    --rojo:#c0392b; --rojo-suave:#fbe9e7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;color:var(--texto);background:var(--gris-claro);-webkit-font-smoothing:antialiased;}
+  h1,h2{font-family:'Poppins',sans-serif;margin:0;}
+  .hero{position:relative;background:var(--azul);color:var(--blanco);overflow:hidden;padding:40px 40px 30px;}
+  .hero::before{content:"";position:absolute;right:-120px;top:-130px;width:340px;height:340px;border-radius:50%;border:76px solid var(--naranja);opacity:.9;}
+  .hero-inner{position:relative;z-index:2;max-width:760px;}
+  .eyebrow{font-family:'Poppins',sans-serif;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--naranja);font-weight:700;margin-bottom:10px;}
+  .hero h1{font-size:clamp(21px,3.2vw,28px);font-weight:700;line-height:1.2;max-width:640px;}
+  .hero p{margin-top:9px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.9);max-width:580px;}
+
+  .wrap{max-width:800px;margin:-20px auto 0;padding:0 24px 60px;position:relative;z-index:5;}
+  .tarjeta{background:var(--blanco);border-radius:16px;box-shadow:0 14px 34px rgba(0,40,50,.1);padding:30px 32px;margin-top:20px;}
+
+  .intro{font-size:13.5px;color:#454545;line-height:1.65;margin-bottom:22px;}
+  .intro b{color:var(--azul-oscuro);}
+
+  .campo{margin-bottom:16px;}
+  .campo label{display:block;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:var(--azul-oscuro);margin-bottom:6px;}
+  .campo .frase{font-size:11.5px;color:var(--gris);margin-bottom:6px;}
+  .campo input, .campo textarea{
+    width:100%;border:1.5px solid var(--gris-linea);border-radius:8px;padding:10px 12px;font-size:13.5px;
+    font-family:'Inter',sans-serif;color:var(--texto);
+  }
+  .campo input:focus, .campo textarea:focus{outline:none;border-color:var(--azul);}
+
+  .preview{
+    background:var(--azul-suave);border-radius:10px;padding:16px 18px;margin:20px 0;font-size:14px;
+    color:var(--azul-oscuro);line-height:1.6;font-weight:600;
+  }
+
+  .invest-titulo{font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;color:var(--texto);margin:22px 0 10px;}
+  .invest-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--gris-linea);}
+  .invest-item:last-child{border-bottom:none;}
+  .invest-item input{margin-top:3px;accent-color:var(--azul);}
+  .invest-item .l{font-size:12.8px;color:#3a3d3e;line-height:1.45;}
+  .invest-item .l b{color:var(--texto);}
+
+  .btn-validar{
+    width:100%;margin-top:18px;background:var(--naranja);color:var(--blanco);border:none;
+    padding:14px 20px;border-radius:10px;font-family:'Poppins',sans-serif;font-weight:700;font-size:14px;cursor:pointer;
+  }
+  .btn-validar:hover{opacity:.92;}
+
+  .resultado{display:none;margin-top:22px;border-top:2px solid var(--gris-linea);padding-top:20px;}
+  .resultado.visible{display:block;}
+  .score-badge{
+    display:inline-block;font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;
+    padding:9px 20px;border-radius:20px;margin-bottom:14px;
+  }
+  .score-bien{background:var(--verde-suave);color:#155c3d;}
+  .score-medio{background:var(--naranja-suave);color:#a35f00;}
+  .score-mal{background:var(--rojo-suave);color:#8c2a1f;}
+  .resultado-msgs{font-size:13px;line-height:1.6;color:#3a3d3e;}
+  .resultado-msgs li{margin-bottom:7px;}
+
+  .pie{max-width:800px;margin:14px auto 0;padding:0 24px 50px;text-align:center;}
+  .pie p{font-size:11px;color:var(--gris);line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Ingeniería de Sistemas · Nivel VII · Ingeniería de Software</div>
+    <h1>Constructor y validador de historias de usuario</h1>
+    <p>Herramienta práctica de la Unidad 3. Escribe una historia de usuario de tu propio proyecto y valídala con el criterio INVEST trabajado a partir del caso de Mountain Goat Software.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tarjeta">
+    <div class="intro">Completa las tres partes de la historia y marca las condiciones de INVEST que consideres que cumple. Al final obtendrás una retroalimentación automática.</div>
+
+    <div class="campo">
+      <label>Como, el tipo de usuario</label>
+      <div class="frase">Ejemplo: estudiante de la maestría, administrador del sistema, cliente nuevo</div>
+      <input type="text" id="rol" placeholder="Escribe el tipo de usuario">
+    </div>
+    <div class="campo">
+      <label>Quiero, la funcionalidad</label>
+      <div class="frase">Ejemplo: filtrar los productos por categoría</div>
+      <input type="text" id="funcion" placeholder="Escribe la funcionalidad deseada">
+    </div>
+    <div class="campo">
+      <label>Para, el beneficio</label>
+      <div class="frase">Ejemplo: encontrar más rápido lo que busco</div>
+      <input type="text" id="beneficio" placeholder="Escribe el beneficio esperado">
+    </div>
+
+    <div class="preview" id="preview">Como [tipo de usuario], quiero [funcionalidad], para [beneficio].</div>
+
+    <div class="invest-titulo">Marca las condiciones de INVEST que cumple tu historia</div>
+    <div class="invest-item"><input type="checkbox" id="i1"><div class="l"><b>Independiente.</b> Se puede construir sin depender de que otra historia se termine primero.</div></div>
+    <div class="invest-item"><input type="checkbox" id="i2"><div class="l"><b>Negociable.</b> Quedan detalles abiertos a conversación con el equipo, no cerrados de antemano.</div></div>
+    <div class="invest-item"><input type="checkbox" id="i3"><div class="l"><b>Valiosa.</b> Le importa a un usuario real, no solo tiene sentido técnico interno.</div></div>
+    <div class="invest-item"><input type="checkbox" id="i4"><div class="l"><b>Estimable.</b> El equipo puede calcular, aunque sea a grandes rasgos, cuánto esfuerzo toma.</div></div>
+    <div class="invest-item"><input type="checkbox" id="i5"><div class="l"><b>Pequeña.</b> Cabe en una sola iteración corta de trabajo.</div></div>
+    <div class="invest-item"><input type="checkbox" id="i6"><div class="l"><b>Verificable.</b> Se puede probar, con claridad, si quedó bien hecha o no.</div></div>
+
+    <button class="btn-validar" onclick="validar()">Validar mi historia de usuario</button>
+
+    <div class="resultado" id="resultado">
+      <div id="score-badge"></div>
+      <ul class="resultado-msgs" id="resultado-msgs"></ul>
+    </div>
+  </div>
+</div>
+
+<div class="pie"><p>Universidad Católica Luis Amigó · Facultad de Ingenierías y Arquitectura · Ingeniería de Sistemas. Herramienta elaborada a partir del contenido de la Unidad 3 del curso Ingeniería de Software, IS068. Es un ejercicio formativo, no una entrega calificable.</p></div>
+
+<script>
+function actualizarPreview(){
+  const rol = document.getElementById('rol').value.trim() || '[tipo de usuario]';
+  const funcion = document.getElementById('funcion').value.trim() || '[funcionalidad]';
+  const beneficio = document.getElementById('beneficio').value.trim() || '[beneficio]';
+  document.getElementById('preview').textContent = `Como ${rol}, quiero ${funcion}, para ${beneficio}.`;
+}
+['rol','funcion','beneficio'].forEach(id => {
+  document.getElementById(id).addEventListener('input', actualizarPreview);
+});
+
+function validar(){
+  const rol = document.getElementById('rol').value.trim();
+  const funcion = document.getElementById('funcion').value.trim();
+  const beneficio = document.getElementById('beneficio').value.trim();
+
+  const checks = ['i1','i2','i3','i4','i5','i6'].map(id => document.getElementById(id).checked);
+  const marcados = checks.filter(Boolean).length;
+
+  const resultado = document.getElementById('resultado');
+  const badge = document.getElementById('score-badge');
+  const msgs = document.getElementById('resultado-msgs');
+
+  let mensajes = [];
+
+  if(!rol || !funcion || !beneficio){
+    mensajes.push('Completa las tres partes de la historia, como, quiero y para, antes de evaluarla a fondo.');
+  } else {
+    mensajes.push('La estructura básica de la historia está completa, con sus tres partes definidas.');
+  }
+
+  if(funcion.length > 0 && funcion.split(' ').length > 12){
+    mensajes.push('La funcionalidad descrita es bastante larga. Considera si en realidad son dos historias distintas en vez de una.');
+  }
+
+  let clase, titulo;
+  if(marcados >= 5){
+    clase = 'score-bien'; titulo = 'INVEST, ' + marcados + ' de 6';
+    mensajes.push('Tu historia cumple la mayoría de las condiciones de INVEST. Está lista para llevarse al diagrama de casos de uso de la próxima semana.');
+  } else if(marcados >= 3){
+    clase = 'score-medio'; titulo = 'INVEST, ' + marcados + ' de 6';
+    mensajes.push('Vas por buen camino, pero aún le falta cumplir algunas condiciones antes de considerarla lista para el equipo.');
+  } else {
+    clase = 'score-mal'; titulo = 'INVEST, ' + marcados + ' de 6';
+    mensajes.push('Esta historia todavía necesita trabajo. Revisa especialmente si es lo bastante pequeña y si se puede verificar con claridad.');
+  }
+
+  if(!checks[4]) mensajes.push('Si no es pequeña, considera dividirla en historias más chicas que quepan en una sola iteración.');
+  if(!checks[5]) mensajes.push('Si no es verificable, piensa qué prueba concreta confirmaría que la historia quedó bien implementada.');
+
+  badge.innerHTML = `<span class="score-badge ${clase}">${titulo}</span>`;
+  msgs.innerHTML = mensajes.map(m => `<li>${m}</li>`).join('');
+  resultado.classList.add('visible');
+}
+</script>
+
+</body>
+</html>
